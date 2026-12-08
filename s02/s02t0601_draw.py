@@ -10,6 +10,8 @@ class DrawApp:
     self.current_color = "black"
     self.previous_x = None
     self.previous_y = None
+    # Stack para almacenar los trazos realizados
+    self.history = Stack()
 
     # Creando el canvas donde se dibujará
     self.canvas = tk.Canvas(
@@ -26,6 +28,17 @@ class DrawApp:
     self.canvas.bind("<ButtonPress-1>", self.start_stroke)
     self.canvas.bind("<B1-Motion>", self.draw_stroke)
     self.canvas.bind("<ButtonRelease-1>", self.end_stroke)
+
+    # Creando toolbar
+    self.toolbar = tk.Frame(self.window)
+    self.toolbar.pack(pady=5)
+    # Agregando botón de deshacer
+    tk.Button(
+      self.toolbar, # Contenedor del botón
+      text="Deshacer", # Texto del botón
+      command=self.undo).pack(
+        side=tk.LEFT, 
+        padx=4)
 
   def start_stroke(self, event):
     self.current_stroke = []
@@ -65,11 +78,22 @@ class DrawApp:
 
   # Final de dibujado
   def end_stroke(self,event):
+    if self.current_stroke:
+      self.history.push(self.current_stroke)
+
+    # Aquí se podría agregar el trazo actual a un stack de trazos si se desea
+    self.current_stroke = []
     # Reiniciando las coordenadas anteriores
     self.previous_x = None
     self.previous_y = None
-    # Aquí se podría agregar el trazo actual a un stack de trazos si se desea
-    self.current_stroke = []
+
+  # Método para deshacer el último trazo
+  def undo(self):
+    if self.history.is_empty():
+      return
+    last_stroke = self.history.pop()
+    for item in last_stroke:
+      self.canvas.delete(item)
 
 if __name__ == "__main__":
   # Creando el contexto grafico de dibujo
